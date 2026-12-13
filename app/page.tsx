@@ -1,9 +1,60 @@
+"use client";
+
+import { useState, useRef, useEffect, FormEvent, KeyboardEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
 const basePath = process.env.NODE_ENV === "production" ? "/gfbs3-portfolio-demo" : "";
 
+interface ProjectItem {
+  title: string;
+  description: string;
+  tags: string[];
+  color: "cyan" | "fuchsia" | "purple" | "yellow";
+  href: string;
+}
+
+// Customize your projects here — tags automatically power the filter bar!
+const PROJECTS: ProjectItem[] = [
+  {
+    title: "PROJECT_ONE",
+    description: "Your first amazing project goes here. Describe what problem it solves and the tech you used to build it.",
+    tags: ["REACT", "NEXTJS", "TAILWIND"],
+    color: "cyan",
+    href: "#",
+  },
+  {
+    title: "PROJECT_TWO",
+    description: "Your second project showcase. Tell visitors what makes this project special and what you learned building it.",
+    tags: ["JAVASCRIPT", "API", "CSS"],
+    color: "fuchsia",
+    href: "#",
+  },
+  {
+    title: "PROJECT_THREE",
+    description: "Another project to highlight your skills. Share the impact or results of this work.",
+    tags: ["TYPESCRIPT", "NODE", "EXPRESS"],
+    color: "purple",
+    href: "#",
+  },
+  {
+    title: "PROJECT_FOUR",
+    description: "Keep building and adding to your portfolio. Each project tells part of your developer story.",
+    tags: ["PYTHON", "DJANGO", "POSTGRESQL"],
+    color: "yellow",
+    href: "#",
+  },
+];
+
 export default function Home() {
+  const [selectedTag, setSelectedTag] = useState<string>("ALL");
+
+  const allTags = ["ALL", ...Array.from(new Set(PROJECTS.flatMap((project) => project.tags)))];
+  const filteredProjects =
+    selectedTag === "ALL"
+      ? PROJECTS
+      : PROJECTS.filter((project) => project.tags.includes(selectedTag));
+
   return (
     <div className="min-h-screen bg-[#050510] text-cyan-50 font-mono selection:bg-fuchsia-500/30 selection:text-fuchsia-200 overflow-x-hidden">
       {/* Grid Background */}
@@ -21,9 +72,10 @@ export default function Home() {
           >
             GITFOLIO
           </Link>
-          <div className="flex gap-8 text-xs font-bold tracking-widest uppercase text-cyan-700/80">
+          <div className="flex gap-6 md:gap-8 text-xs font-bold tracking-widest uppercase text-cyan-700/80">
             <Link href="#work" className="hover:text-cyan-400 hover:drop-shadow-[0_0_5px_rgba(34,211,238,0.8)] transition-all">PROJECTS</Link>
             <Link href="#philosophy" className="hover:text-fuchsia-400 hover:drop-shadow-[0_0_5px_rgba(232,121,249,0.8)] transition-all">ABOUT</Link>
+            <Link href="#terminal" className="hover:text-cyan-400 hover:drop-shadow-[0_0_5px_rgba(34,211,238,0.8)] transition-all">TERMINAL</Link>
             <Link href="#contact" className="hover:text-yellow-400 hover:drop-shadow-[0_0_5px_rgba(250,204,21,0.8)] transition-all">CONTACT</Link>
           </div>
         </div>
@@ -63,44 +115,43 @@ export default function Home() {
         <section id="work" className="py-20 space-y-12">
           <div className="flex items-end justify-between border-b border-cyan-900/30 pb-4">
             <h2 className="text-2xl font-bold tracking-widest text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.6)]">
-              // YOUR_PROJECTS
+              {"// YOUR_PROJECTS"}
             </h2>
             <span className="text-xs font-mono text-cyan-700">Showcase what you&apos;ve built with style</span>
           </div>
 
+          {/* Tech Stack Filter Bar */}
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter projects by technology">
+            {allTags.map((tag) => {
+              const isActive = selectedTag === tag;
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setSelectedTag(tag)}
+                  className={`px-3 py-1.5 text-[11px] font-bold tracking-widest uppercase border transition-all cursor-pointer ${
+                    isActive
+                      ? "bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.35)]"
+                      : "bg-[#0a0a1a] border-cyan-900/40 text-cyan-700 hover:border-fuchsia-500/50 hover:text-fuchsia-300"
+                  }`}
+                >
+                  {tag}
+                </button>
+              );
+            })}
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Project 1 */}
-            <ProjectCard 
-              title="PROJECT_ONE"
-              description="Your first amazing project goes here. Describe what problem it solves and the tech you used to build it."
-              tags={["REACT", "NEXTJS", "TAILWIND"]}
-              color="cyan"
-              href="#"
-            />
-            {/* Project 2 */}
-            <ProjectCard 
-              title="PROJECT_TWO"
-              description="Your second project showcase. Tell visitors what makes this project special and what you learned building it."
-              tags={["JAVASCRIPT", "API", "CSS"]}
-              color="fuchsia"
-              href="#"
-            />
-            {/* Project 3 */}
-            <ProjectCard 
-              title="PROJECT_THREE"
-              description="Another project to highlight your skills. Share the impact or results of this work."
-              tags={["TYPESCRIPT", "NODE", "EXPRESS"]}
-              color="purple"
-              href="#"
-            />
-            {/* Project 4 */}
-            <ProjectCard 
-              title="PROJECT_FOUR"
-              description="Keep building and adding to your portfolio. Each project tells part of your developer story."
-              tags={["PYTHON", "DJANGO", "POSTGRESQL"]}
-              color="yellow"
-              href="#"
-            />
+            {filteredProjects.map((project) => (
+              <ProjectCard
+                key={project.title}
+                title={project.title}
+                description={project.description}
+                tags={project.tags}
+                color={project.color}
+                href={project.href}
+              />
+            ))}
           </div>
         </section>
 
@@ -151,6 +202,18 @@ export default function Home() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Interactive Retro Terminal */}
+        <section id="terminal" className="py-20 space-y-8 border-t border-cyan-900/30">
+          <div className="flex items-end justify-between border-b border-cyan-900/30 pb-4">
+            <h2 className="text-2xl font-bold tracking-widest text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]">
+              {"// TERMINAL_CLI"}
+            </h2>
+            <span className="text-xs font-mono text-cyan-700">Interactive cyber-shell — type &quot;help&quot;</span>
+          </div>
+
+          <CyberTerminal projects={PROJECTS} />
         </section>
 
         {/* Contact */}
@@ -259,4 +322,216 @@ function ArrowUpRightIcon({ className }: { className?: string }) {
       <path d="M7 7h10v10" />
     </svg>
   )
+}
+
+interface TerminalLine {
+  id: number;
+  type: "input" | "output" | "accent" | "error";
+  text: string;
+}
+
+const QUICK_COMMANDS = ["help", "whoami", "projects", "skills", "contact", "secret", "clear"] as const;
+
+/**
+ * Interactive 1985-style cyberpunk terminal widget for exploring portfolio info.
+ */
+function CyberTerminal({ projects }: { projects: ProjectItem[] }) {
+  const [lines, setLines] = useState<TerminalLine[]>([
+    { id: 1, type: "accent", text: "GITFOLIO OS v1.985 — NEURAL SHELL INITIALIZED" },
+    { id: 2, type: "output", text: 'Type "help" or click a quick command below to explore.' },
+  ]);
+  const [input, setInput] = useState("");
+  const [history, setHistory] = useState<string[]>([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+  const outputRef = useRef<HTMLDivElement>(null);
+  const nextId = useRef(3);
+
+  useEffect(() => {
+    if (outputRef.current) {
+      outputRef.current.scrollTop = outputRef.current.scrollHeight;
+    }
+  }, [lines]);
+
+  const appendLines = (newLines: Omit<TerminalLine, "id">[]) => {
+    setLines((prev) => [
+      ...prev,
+      ...newLines.map((item) => ({ ...item, id: nextId.current++ })),
+    ]);
+  };
+
+  const runCommand = (rawCommand: string) => {
+    const trimmed = rawCommand.trim();
+    if (!trimmed) return;
+
+    const cmd = trimmed.toLowerCase();
+    setHistory((prev) => [trimmed, ...prev]);
+    setHistoryIndex(-1);
+
+    if (cmd === "clear") {
+      setLines([]);
+      return;
+    }
+
+    const response: Omit<TerminalLine, "id">[] = [
+      { type: "input", text: `guest@gitfolio:~$ ${trimmed}` },
+    ];
+
+    switch (cmd) {
+      case "help":
+        response.push(
+          { type: "accent", text: "AVAILABLE COMMANDS:" },
+          { type: "output", text: "  whoami    - Developer profile & mission" },
+          { type: "output", text: "  projects  - List featured portfolio projects" },
+          { type: "output", text: "  skills    - Display core tech stack" },
+          { type: "output", text: "  contact   - Show social & GitHub links" },
+          { type: "output", text: "  secret    - Unlock retro 1985 transmission" },
+          { type: "output", text: "  clear     - Clear terminal screen" }
+        );
+        break;
+      case "whoami":
+        response.push(
+          { type: "accent", text: "USER: DEVELOPER_01 // STATUS: READY TO LAUNCH" },
+          { type: "output", text: "Building cool software, learning every day, and shipping open source." }
+        );
+        break;
+      case "projects":
+        response.push({ type: "accent", text: `FEATURED PROJECTS (${projects.length}):` });
+        projects.forEach((project) => {
+          response.push({
+            type: "output",
+            text: `  > ${project.title} [${project.tags.join(", ")}]`,
+          });
+        });
+        break;
+      case "skills":
+        response.push(
+          { type: "accent", text: "STACK_TRACE:" },
+          { type: "output", text: "  Languages : JavaScript, TypeScript, Python" },
+          { type: "output", text: "  Frontend  : React, Next.js, Tailwind CSS" },
+          { type: "output", text: "  Backend   : Node.js, Express, Django, PostgreSQL" },
+          { type: "output", text: "  Tools     : Git, GitHub, VS Code" }
+        );
+        break;
+      case "contact":
+        response.push(
+          { type: "accent", text: "COMM_CHANNELS:" },
+          { type: "output", text: "  GitHub   : https://github.com" },
+          { type: "output", text: "  LinkedIn : https://linkedin.com" },
+          { type: "output", text: "  Twitter  : https://twitter.com" }
+        );
+        break;
+      case "secret":
+        response.push(
+          { type: "accent", text: ">>> TRANSMISSION INTERCEPTED [1985.12.13] <<<" },
+          { type: "output", text: "  \"Ship > Perfect. Stay curious, fork boldly, and keep building.\"" }
+        );
+        break;
+      default:
+        response.push({
+          type: "error",
+          text: `Command not found: "${trimmed}". Type "help" for available commands.`,
+        });
+    }
+
+    appendLines(response);
+  };
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    runCommand(input);
+    setInput("");
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (history.length === 0) return;
+      const nextIndex = Math.min(historyIndex + 1, history.length - 1);
+      setHistoryIndex(nextIndex);
+      setInput(history[nextIndex]);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (historyIndex <= 0) {
+        setHistoryIndex(-1);
+        setInput("");
+      } else {
+        const nextIndex = historyIndex - 1;
+        setHistoryIndex(nextIndex);
+        setInput(history[nextIndex]);
+      }
+    }
+  };
+
+  return (
+    <div className="bg-[#0a0a1a] border border-cyan-500/30 rounded-sm overflow-hidden shadow-[0_0_25px_rgba(34,211,238,0.12)]">
+      {/* Terminal Window Bar */}
+      <div className="flex items-center justify-between px-4 py-2.5 bg-cyan-950/40 border-b border-cyan-900/50">
+        <div className="flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full bg-fuchsia-500/80" />
+          <span className="w-2.5 h-2.5 rounded-full bg-yellow-400/80" />
+          <span className="w-2.5 h-2.5 rounded-full bg-cyan-400/80" />
+          <span className="ml-2 text-[11px] font-bold tracking-widest text-cyan-400 uppercase">
+            guest@gitfolio:~/portfolio
+          </span>
+        </div>
+        <span className="text-[10px] tracking-widest text-cyan-700 uppercase">CRT-85</span>
+      </div>
+
+      {/* Quick Command Chips */}
+      <div className="flex flex-wrap gap-2 px-4 py-2.5 bg-[#070714] border-b border-cyan-900/30">
+        {QUICK_COMMANDS.map((cmd) => (
+          <button
+            key={cmd}
+            type="button"
+            onClick={() => runCommand(cmd)}
+            className="px-2.5 py-1 text-[11px] font-bold tracking-wider uppercase border border-cyan-900/50 bg-cyan-950/20 text-cyan-400 hover:border-fuchsia-500/60 hover:text-fuchsia-300 hover:shadow-[0_0_10px_rgba(232,121,249,0.25)] transition-all cursor-pointer"
+          >
+            {cmd}
+          </button>
+        ))}
+      </div>
+
+      {/* Output Area */}
+      <div
+        ref={outputRef}
+        className="h-64 overflow-y-auto p-4 space-y-1.5 text-xs md:text-sm font-mono leading-relaxed"
+      >
+        {lines.map((line) => {
+          const lineClass =
+            line.type === "input"
+              ? "text-fuchsia-400 font-bold"
+              : line.type === "accent"
+              ? "text-yellow-400"
+              : line.type === "error"
+              ? "text-fuchsia-300"
+              : "text-cyan-100/80";
+
+          return (
+            <div key={line.id} className={`${lineClass} whitespace-pre-wrap break-words`}>
+              {line.text}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Command Input */}
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-center gap-2 px-4 py-3 bg-[#050510] border-t border-cyan-900/40"
+      >
+        <span className="text-xs md:text-sm font-bold text-fuchsia-400 shrink-0">
+          guest@gitfolio:~$
+        </span>
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Type a command (e.g. help)..."
+          aria-label="Terminal command input"
+          className="w-full bg-transparent text-xs md:text-sm text-cyan-200 placeholder:text-cyan-800 focus:outline-none"
+        />
+      </form>
+    </div>
+  );
 }
